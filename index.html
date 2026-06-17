@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>診断チャレンジ</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #252836;
+      --accent: #4f8ef7;
+      --accent2: #7c5cfc;
+      --correct: #2ecc71;
+      --wrong: #e74c3c;
+      --warning: #f39c12;
+      --text: #e8eaf0;
+      --text2: #9da3b4;
+      --border: #2e3348;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', 'Helvetica Neue', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 760px;
+    }
+
+    /* ===== START SCREEN ===== */
+    #start-screen {
+      text-align: center;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .logo {
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--text2);
+      font-size: 1rem;
+      margin-bottom: 36px;
+    }
+
+    .mode-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 32px;
+    }
+
+    .mode-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .mode-card:hover, .mode-card.selected {
+      border-color: var(--accent);
+      background: var(--surface2);
+      transform: translateY(-2px);
+    }
+
+    .mode-card.selected { border-color: var(--accent2); }
+
+    .mode-icon { font-size: 2rem; margin-bottom: 8px; }
+    .mode-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 4px; }
+    .mode-desc { color: var(--text2); font-size: 0.78rem; }
+
+    .start-btn {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      color: white;
+      font-size: 1.1rem;
+      font-weight: 600;
+      padding: 16px 48px;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.5px;
+    }
+
+    .start-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(79,142,247,0.4); }
+
+    /* ===== QUIZ SCREEN ===== */
+    #quiz-screen { animation: fadeIn 0.4s ease; display: none; }
+
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .progress-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .q-counter {
+      font-size: 0.85rem;
+      color: var(--text2);
+      font-weight: 600;
+    }
+
+    .score-badge {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .timer-ring {
+      position: relative;
+      width: 50px;
+      height: 50px;
+    }
+
+    .timer-ring svg {
+      transform: rotate(-90deg);
+    }
+
+    .timer-circle-bg { stroke: var(--border); fill: none; stroke-width: 4; }
+    .timer-circle { stroke: var(--accent); fill: none; stroke-width: 4; stroke-linecap: round; transition: stroke-dashoffset 0.9s linear, stroke 0.3s; }
+
+    .timer-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .progress-bar-wrap {
+      background: var(--surface2);
+      border-radius: 4px;
+      height: 4px;
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 4px;
+      transition: width 0.4s ease;
+    }
+
+    .case-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+
+    .case-tag {
+      display: inline-block;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 3px 12px;
+      font-size: 0.75rem;
+      color: var(--text2);
+      margin-bottom: 14px;
+      font-weight: 500;
+    }
+
+    .case-text {
+      font-size: 1rem;
+      line-height: 1.75;
+      color: var(--text);
+    }
+
+    .vital-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .vital {
+      background: var(--surface2);
+      border-radius: 8px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      color: var(--text2);
+      font-family: monospace;
+    }
+
+    .vital span { color: var(--text); font-weight: 600; }
+
+    .question-text {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+
+    .choices {
+      display: grid;
+      gap: 10px;
+    }
+
+    .choice-btn {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 20px;
+      color: var(--text);
+      font-size: 0.95rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--surface2);
+    }
+
+    .choice-label {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--surface2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.8rem;
+      flex-shrink: 0;
+    }
+
+    .choice-btn.correct {
+      border-color: var(--correct);
+      background: rgba(46,204,113,0.1);
+    }
+
+    .choice-btn.correct .choice-label { background: var(--correct); color: white; }
+
+    .choice-btn.wrong {
+      border-color: var(--wrong);
+      background: rgba(231,76,60,0.1);
+    }
+
+    .choice-btn.wrong .choice-label { background: var(--wrong); color: white; }
+
+    .choice-btn:disabled { cursor: default; }
+
+    /* ===== EXPLANATION ===== */
+    .explanation {
+      background: var(--surface2);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 12px 12px 0;
+      padding: 16px 20px;
+      margin-top: 16px;
+      font-size: 0.92rem;
+      line-height: 1.7;
+      color: var(--text2);
+      display: none;
+    }
+
+    .explanation .label {
+      font-weight: 700;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.85rem;
+    }
+
+    .bias-tag {
+      display: inline-block;
+      background: rgba(243,156,18,0.15);
+      border: 1px solid rgba(243,156,18,0.4);
+      color: var(--warning);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+
+    .next-btn {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      color: white;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 12px 32px;
+      border-radius: 50px;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: all 0.2s;
+      display: none;
+    }
+
+    .next-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(79,142,247,0.35); }
+
+    /* ===== RESULT SCREEN ===== */
+    #result-screen {
+      text-align: center;
+      display: none;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .result-icon { font-size: 64px; margin-bottom: 16px; }
+    .result-title { font-size: 1.8rem; font-weight: 700; margin-bottom: 8px; }
+    .result-sub { color: var(--text2); margin-bottom: 28px; }
+
+    .score-display {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+
+    .big-score {
+      font-size: 4rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .score-denom { color: var(--text2); font-size: 0.9rem; }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .stat {
+      background: var(--surface2);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .stat-val { font-size: 1.4rem; font-weight: 700; }
+    .stat-label { color: var(--text2); font-size: 0.75rem; margin-top: 2px; }
+
+    .review-list {
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .review-item {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 0.88rem;
+    }
+
+    .review-item:last-child { border-bottom: none; }
+
+    .review-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+    .review-title { font-weight: 600; margin-bottom: 2px; }
+    .review-answer { color: var(--text2); font-size: 0.82rem; }
+
+    .action-btns {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 12px 28px;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary:hover { border-color: var(--accent); }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    .pop { animation: pop 0.3s ease; }
+
+    .streak-badge {
+      display: none;
+      background: linear-gradient(135deg, #f39c12, #e74c3c);
+      color: white;
+      border-radius: 12px;
+      padding: 8px 16px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 12px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @media (max-width: 520px) {
+      .mode-cards { grid-template-columns: 1fr; }
+      .stat-row { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- START SCREEN -->
+  <div id="start-screen">
+    <div class="logo">🔬</div>
+    <h1>診断チャレンジ</h1>
+    <p class="subtitle">症例から正しい診断を導け — 診断エラーを見抜く力を試そう</p>
+
+    <div class="mode-cards">
+      <div class="mode-card selected" data-mode="standard" onclick="selectMode(this)">
+        <div class="mode-icon">⚡</div>
+        <div class="mode-title">スタンダード</div>
+        <div class="mode-desc">30秒制限・10問</div>
+      </div>
+      <div class="mode-card" data-mode="fast" onclick="selectMode(this)">
+        <div class="mode-icon">🔥</div>
+        <div class="mode-title">スピード</div>
+        <div class="mode-desc">15秒制限・10問</div>
+      </div>
+      <div class="mode-card" data-mode="untimed" onclick="selectMode(this)">
+        <div class="mode-icon">📚</div>
+        <div class="mode-title">学習モード</div>
+        <div class="mode-desc">制限なし・全問</div>
+      </div>
+    </div>
+
+    <button class="start-btn" onclick="startQuiz()">スタート →</button>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quiz-screen">
+    <div class="quiz-header">
+      <div class="progress-info">
+        <div class="q-counter" id="q-counter">問題 1 / 10</div>
+        <div class="score-badge" id="score-badge">スコア: 0</div>
+      </div>
+      <div class="timer-ring" id="timer-ring">
+        <svg width="50" height="50" viewBox="0 0 50 50">
+          <circle class="timer-circle-bg" cx="25" cy="25" r="21"/>
+          <circle class="timer-circle" id="timer-circle" cx="25" cy="25" r="21"
+            stroke-dasharray="132" stroke-dashoffset="0"/>
+        </svg>
+        <div class="timer-text" id="timer-text">30</div>
+      </div>
+    </div>
+
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progress-bar" style="width:0%"></div>
+    </div>
+
+    <div id="streak-badge" class="streak-badge"></div>
+
+    <div class="case-card" id="case-card">
+      <div class="case-tag" id="case-tag">緊急内科</div>
+      <div class="case-text" id="case-text"></div>
+      <div class="vital-row" id="vital-row"></div>
+    </div>
+
+    <div class="question-text" id="question-text">最も考えられる診断は？</div>
+
+    <div class="choices" id="choices"></div>
+
+    <div class="explanation" id="explanation">
+      <span class="label">✦ 解説</span>
+      <span id="explanation-text"></span>
+      <div id="bias-tag-wrap"></div>
+    </div>
+
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">次の問題 →</button>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="result-screen">
+    <div class="result-icon" id="result-icon">🏆</div>
+    <div class="result-title" id="result-title">結果発表</div>
+    <div class="result-sub" id="result-sub"></div>
+
+    <div class="score-display">
+      <div class="big-score" id="big-score"></div>
+      <div class="score-denom" id="score-denom"></div>
+
+      <div class="stat-row">
+        <div class="stat">
+          <div class="stat-val" id="stat-correct" style="color: var(--correct)"></div>
+          <div class="stat-label">正解</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val" id="stat-wrong" style="color: var(--wrong)"></div>
+          <div class="stat-label">不正解</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val" id="stat-time" style="color: var(--warning)"></div>
+          <div class="stat-label">時間切れ</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="review-list" id="review-list"></div>
+
+    <div class="action-btns">
+      <button class="btn-secondary" onclick="showStart()">トップへ</button>
+      <button class="start-btn" onclick="restartQuiz()">もう一度</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ================================================================
+//  QUESTION BANK
+// ================================================================
+const ALL_QUESTIONS = [
+  {
+    tag: "救急外来",
+    case: "68歳男性。突然の激しい胸背部痛を主訴に救急搬送。10年来の高血圧があり、自己中断が多い。痛みは「引き裂かれるような」と表現。",
+    vitals: { BP: "195/110 mmHg (両側差あり)", HR: "102 bpm", RR: "22/分", SpO2: "97%" },
+    q: "最も考えられる、緊急度の高い診断は？",
+    choices: ["急性心筋梗塞", "大動脈解離", "自然気胸", "急性心膜炎"],
+    correct: 1,
+    explanation: "「引き裂かれるような」胸背部痛＋両側血圧差＋高血圧既往は大動脈解離を強く示唆。心筋梗塞と誤診して抗凝固薬を投与すると致命的になりえます。まず造影CTで確認。",
+    bias: "類似性ヒューリスティック（胸痛＝心筋梗塞と短絡）"
+  },
+  {
+    tag: "一般内科",
+    case: "42歳女性。2週間続く倦怠感と体重増加を主訴。「うつかもしれない」と言い、精神科受診を希望している。寒がり、便秘、皮膚乾燥も認める。",
+    vitals: { BP: "108/68 mmHg", HR: "58 bpm", 体重: "+3 kg/2週間" },
+    q: "精神科受診前に最初に確認すべき疾患は？",
+    choices: ["うつ病", "甲状腺機能低下症", "慢性疲労症候群", "過食症"],
+    correct: 1,
+    explanation: "寒がり・便秘・皮膚乾燥・徐脈・体重増加はすべて甲状腺機能低下症の典型症状。精神症状に見えても先に器質的疾患を除外することが重要。TSH測定で簡単に確認できます。",
+    bias: "早期閉鎖バイアス（患者が「うつ」と言ったため探索を止めてしまう）"
+  },
+  {
+    tag: "救急外来",
+    case: "75歳男性。急性発症の錯乱と興奮状態。家族によると昨夜まで普通だったとのこと。認知症の既往はなし。体温37.8℃、尿が濃く混濁している。",
+    vitals: { BP: "145/88 mmHg", HR: "96 bpm", RR: "18/分", T: "37.8℃" },
+    q: "最も優先して対処すべき病態は？",
+    choices: ["認知症の急性増悪", "せん妄（尿路感染による）", "脳梗塞", "薬物中毒"],
+    correct: 1,
+    explanation: "急性発症の錯乱＋感染徴候（発熱・混濁尿）＝せん妄（尿路感染誘発）。高齢者のせん妄は原因疾患の治療で改善します。「突然」の認知機能低下を認知症と誤診するのは典型的な診断エラー。",
+    bias: "帰属エラー（高齢者の認知変化を老化・認知症として見過ごす）"
+  },
+  {
+    tag: "外来",
+    case: "28歳女性。2日前からの強い頭痛。「頭が爆発しそう」と表現。頸部硬直あり。光過敏あり。既往に偏頭痛の診断。",
+    vitals: { BP: "132/78 mmHg", HR: "88 bpm", T: "38.2℃" },
+    q: "この患者で最初に除外すべきは？",
+    choices: ["片頭痛発作", "細菌性髄膜炎", "緊張型頭痛", "薬物過剰使用頭痛"],
+    correct: 1,
+    explanation: "既往の片頭痛があっても、発熱＋頸部硬直は細菌性髄膜炎を除外するまで安易に片頭痛と診断してはいけません。「いつもと違う頭痛」は要注意。腰椎穿刺またはCTが必要。",
+    bias: "診断固執（既往診断に引きずられて新たな診断を見落とす）"
+  },
+  {
+    tag: "一般内科",
+    case: "55歳男性。3ヶ月間の疲労感・体重減少（5kg）・食欲不振。もともと飲酒量が多く、主治医は「アルコール性肝障害」と診断しフォロー中。",
+    vitals: { BP: "118/72 mmHg", HR: "74 bpm", 体重: "-5 kg/3ヶ月" },
+    q: "既存診断に加えて見落とすべきでない疾患は？",
+    choices: ["うつ病", "胃癌または消化管悪性腫瘍", "2型糖尿病", "肺結核"],
+    correct: 1,
+    explanation: "3ヶ月で5kgの意図しない体重減少は癌を疑うred flagです。アルコール依存症の患者は消化管癌（食道・胃・大腸）のリスクが高い。既存の診断があっても体重減少の精査を怠ってはいけません。",
+    bias: "固着バイアス（既存診断に固執して追加検索を止める）"
+  },
+  {
+    tag: "救急外来",
+    case: "33歳女性。突然の呼吸困難と胸痛。最近2週間海外旅行から帰国したばかり。エコノミークラス（16時間フライト）利用。左下腿に軽度の腫脹あり。",
+    vitals: { BP: "108/70 mmHg", HR: "112 bpm", RR: "24/分", SpO2: "93%" },
+    q: "最も優先すべき検索は？",
+    choices: ["気管支喘息発作", "肺血栓塞栓症", "過換気症候群", "自然気胸"],
+    correct: 1,
+    explanation: "長時間フライト後の呼吸困難＋下腿腫脹＋頻脈＋低SpO2は肺血栓塞栓症（PTE）の典型的なプレゼンテーション。若年女性だからといって除外しないこと。Dダイマー＋造影CTを急いで実施。",
+    bias: "代表性ヒューリスティック（若い女性→重篤疾患でないと思い込む）"
+  },
+  {
+    tag: "外来",
+    case: "62歳男性。左膝痛で整形外科通院中。NSAIDsで経過観察していたが、3ヶ月改善しない。今日の来院で膝の腫脹と熱感が増悪。",
+    vitals: { T: "38.0℃", HR: "88 bpm", WBC: "↑（11,200）" },
+    q: "変形性関節症の増悪と判断する前に除外すべき疾患は？",
+    choices: ["偽痛風（CPPD）または化膿性関節炎", "関節リウマチ", "痛風", "半月板損傷"],
+    correct: 0,
+    explanation: "発熱＋関節の熱感・腫脹増悪は化膿性関節炎を除外するまで変形性関節症の増悪とみなしてはいけません。見逃すと関節破壊・敗血症に至ります。関節穿刺による滑液検査が必須。",
+    bias: "慣性バイアス（前回診断をそのまま踏襲する）"
+  },
+  {
+    tag: "一般内科",
+    case: "48歳女性。3ヶ月前から続く口渇・多飲・多尿。「更年期障害では？」と自己診断している。BMI 31。家族に2型糖尿病が多い。",
+    vitals: { BP: "138/86 mmHg", HR: "78 bpm", 空腹時血糖: "未測定" },
+    q: "最初に確認すべき疾患は？",
+    choices: ["更年期障害", "2型糖尿病", "心因性多飲症", "尿崩症"],
+    correct: 1,
+    explanation: "口渇・多飲・多尿＋肥満＋糖尿病家族歴は2型糖尿病の典型症状です。患者が更年期と思い込んでいても医師が正しく鑑別する必要があります。空腹時血糖またはHbA1cを測定。",
+    bias: "アンカリングバイアス（患者の思い込みに引きずられる）"
+  },
+  {
+    tag: "救急外来",
+    case: "79歳女性。転倒後の右股関節痛。X線で骨折なしと読影。痛みが強く歩行不能。「打撲だろう」と鎮痛薬で帰宅予定。",
+    vitals: { BP: "128/76 mmHg", HR: "82 bpm", 疼痛: "NRS 8/10" },
+    q: "帰宅させる前に行うべきことは？",
+    choices: ["強力な鎮痛薬を処方して帰宅", "MRIまたは整形外科コンサルテーション", "翌日の外来フォロー予約", "抗炎症薬の点滴後に再評価"],
+    correct: 1,
+    explanation: "高齢者の股関節痛＋歩行不能では不顕性骨折（X線陰性の骨折）を除外するためMRIが必要です。X線陰性だからといって骨折なしとは言えません。見逃すと長期臥床・合併症リスクが高まります。",
+    bias: "委員会バイアス（検査結果が陰性ならば安心する傾向）"
+  },
+  {
+    tag: "外来",
+    case: "51歳男性。会社の健診で「心電図に異常なし、血圧正常」と言われ安心している。最近は労作時の息切れと胸部不快感が2週間続く。喫煙歴20年・高コレステロール血症あり。",
+    vitals: { BP: "126/78 mmHg", HR: "68 bpm", SpO2: "97%" },
+    q: "健診が正常だったとしても最初に評価すべき疾患は？",
+    choices: ["逆流性食道炎", "安定狭心症または急性冠症候群", "不安障害", "過労"],
+    correct: 1,
+    explanation: "労作時の胸部不快感＋息切れ＋喫煙＋高コレステロールは虚血性心疾患のリスクが高い。健診正常でも「労作時症状」は要注意。運動負荷試験または心臓専門医への紹介が必要。",
+    bias: "検査結果の過信（健診正常＝問題なしという誤解）"
+  },
+  {
+    tag: "一般内科",
+    case: "67歳男性。長年の咳嗽を「慢性気管支炎」として治療中。今回、喀血0.5mL程度を認めた。30年間の喫煙歴（40本/日）。",
+    vitals: { BP: "134/82 mmHg", HR: "76 bpm", SpO2: "95%" },
+    q: "「慢性気管支炎の増悪」と判断する前に除外すべきは？",
+    choices: ["肺結核", "肺癌", "気管支拡張症", "うっ血性心不全"],
+    correct: 1,
+    explanation: "重喫煙者（40本/日×30年＝60パック年）の新たな喀血は肺癌が否定されるまで原因不明とすべきです。既存診断に安心せず、胸部CTと呼吸器科紹介が必須。",
+    bias: "診断固執＋先行診断バイアス"
+  },
+  {
+    tag: "救急外来",
+    case: "22歳男性。腹痛と嘔吐。「昨日から始まった」。痛みは最初へその周りで始まり、現在は右下腹部に移動した。発熱37.9℃。反跳痛陽性。",
+    vitals: { T: "37.9℃", HR: "98 bpm", WBC: "↑ 14,800" },
+    q: "最も疑うべき診断は？",
+    choices: ["急性胃腸炎", "急性虫垂炎", "腸閉塞", "過敏性腸症候群"],
+    correct: 1,
+    explanation: "臍周囲から右下腹部への移動性腹痛（Shifting pain）＋反跳痛＋発熱＋白血球増多は急性虫垂炎の典型例です。スコアリング（アルバラドスコアなど）を用い外科コンサルテーション。",
+    bias: "なし（典型例の認識問題）"
+  },
+  {
+    tag: "一般内科",
+    case: "38歳女性。3週間の発熱・夜間発汗・頸部リンパ節腫脹。「風邪が長引いている」と自己診断。NSAIDsで症状は少し和らぐが再燃を繰り返す。",
+    vitals: { T: "38.4℃", HR: "94 bpm", リンパ節: "頸部両側・無痛性・可動" },
+    q: "3週間以上続くリンパ節腫脹を精査する上で最初に念頭に置くべきは？",
+    choices: ["反応性リンパ節炎（ウイルス感染）", "悪性リンパ腫またはその他の悪性疾患", "自己免疫疾患（SLEなど）", "薬剤性リンパ節症"],
+    correct: 1,
+    explanation: "3週間以上続く発熱・夜間発汗・リンパ節腫脹はBスタイム（B症状）と呼ばれ、悪性リンパ腫を強く示唆します。「風邪の長引き」で片付けず、血液内科紹介と生検が必要です。",
+    bias: "正常化バイアス（不安な所見を良性として解釈したがる傾向）"
+  },
+  {
+    tag: "外来",
+    case: "84歳男性。「食欲がない」と家族が連れてきた。特に痛みの訴えはなし。血圧・体温・SpO2は正常範囲。「年のせいでは？」と家族は言う。",
+    vitals: { T: "36.6℃", BP: "132/78 mmHg", SpO2: "96%", 体重: "-4 kg/2ヶ月" },
+    q: "「加齢による食欲不振」と結論づける前に行うべきことは？",
+    choices: ["食欲増進薬の処方", "悪性疾患・うつ病・感染症のスクリーニング", "胃薬処方で経過観察", "訪問栄養士への紹介"],
+    correct: 1,
+    explanation: "高齢者の食欲不振は「年のせい」では絶対にありません。2ヶ月で4kgの体重減少はred flag。癌・うつ・感染症・薬剤副作用・歯科疾患など原因を系統的に検索する必要があります。",
+    bias: "帰属エラー（加齢という「正常」に帰属してしまう）"
+  },
+  {
+    tag: "救急外来",
+    case: "45歳男性。ビジネスマン。突然の激しい頭痛。「人生最悪の頭痛」と表現。頭痛は数秒でピークに達した。嘔吐1回。神経学的所見は現時点で正常。",
+    vitals: { BP: "152/94 mmHg", HR: "86 bpm", T: "37.0℃" },
+    q: "この「雷鳴様頭痛」で最優先で除外すべきは？",
+    choices: ["片頭痛", "くも膜下出血", "緊張型頭痛", "高血圧性頭痛"],
+    correct: 1,
+    explanation: "「人生最悪の頭痛」が数秒でピークに達する雷鳴様頭痛はくも膜下出血（SAH）の典型症状です。神経学的所見が正常でも安心してはいけません。まず頭部CT、次にCT陰性ならば腰椎穿刺を施行。",
+    bias: "見た目の正常化（神経所見が正常だから大丈夫という思い込み）"
+  },
+];
+
+// ================================================================
+//  GAME STATE
+// ================================================================
+let mode = 'standard';
+let questions = [];
+let current = 0;
+let score = 0;
+let streak = 0;
+let timeouts = 0;
+let wrongs = 0;
+let timerInterval = null;
+let timeLeft = 30;
+let timeLimit = 30;
+let answered = false;
+let history = [];
+
+const CIRCUMFERENCE = 2 * Math.PI * 21; // r=21
+
+// ================================================================
+//  UI HELPERS
+// ================================================================
+function $(id) { return document.getElementById(id); }
+function show(id) { $(id).style.display = ''; }
+function hide(id) { $(id).style.display = 'none'; }
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// ================================================================
+//  MODE SELECTION
+// ================================================================
+function selectMode(el) {
+  document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  mode = el.dataset.mode;
+}
+
+// ================================================================
+//  START
+// ================================================================
+function startQuiz() {
+  questions = shuffle([...ALL_QUESTIONS]).slice(0, mode === 'untimed' ? ALL_QUESTIONS.length : 10);
+  current = 0;
+  score = 0;
+  streak = 0;
+  timeouts = 0;
+  wrongs = 0;
+  history = [];
+  timeLimit = mode === 'fast' ? 15 : 30;
+
+  hide('start-screen');
+  show('quiz-screen');
+
+  loadQuestion();
+}
+
+// ================================================================
+//  LOAD QUESTION
+// ================================================================
+function loadQuestion() {
+  answered = false;
+  const q = questions[current];
+  const total = questions.length;
+
+  // header
+  $('q-counter').textContent = `問題 ${current + 1} / ${total}`;
+  $('score-badge').textContent = `スコア: ${score}`;
+  $('progress-bar').style.width = `${(current / total) * 100}%`;
+
+  // streak
+  const sb = $('streak-badge');
+  if (streak >= 3) {
+    sb.textContent = `🔥 ${streak}連続正解！`;
+    sb.style.display = 'block';
+  } else {
+    sb.style.display = 'none';
+  }
+
+  // timer
+  if (mode !== 'untimed') {
+    $('timer-ring').style.display = '';
+    timeLeft = timeLimit;
+    updateTimerUI();
+    startTimer();
+  } else {
+    $('timer-ring').style.display = 'none';
+  }
+
+  // case
+  $('case-tag').textContent = q.tag;
+  $('case-text').textContent = q.case;
+
+  // vitals
+  const vr = $('vital-row');
+  vr.innerHTML = '';
+  for (const [k, v] of Object.entries(q.vitals)) {
+    const d = document.createElement('div');
+    d.className = 'vital';
+    d.innerHTML = `${k}: <span>${v}</span>`;
+    vr.appendChild(d);
+  }
+
+  $('question-text').textContent = q.q;
+
+  // choices
+  const labels = ['A', 'B', 'C', 'D'];
+  const choicesEl = $('choices');
+  choicesEl.innerHTML = '';
+  q.choices.forEach((c, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerHTML = `<span class="choice-label">${labels[i]}</span>${c}`;
+    btn.onclick = () => handleAnswer(i);
+    choicesEl.appendChild(btn);
+  });
+
+  // reset explanation & next btn
+  const ex = $('explanation');
+  ex.style.display = 'none';
+  $('next-btn').style.display = 'none';
+}
+
+// ================================================================
+//  TIMER
+// ================================================================
+function startTimer() {
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerUI();
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      handleTimeout();
+    }
+  }, 1000);
+}
+
+function updateTimerUI() {
+  const ratio = timeLeft / timeLimit;
+  const offset = CIRCUMFERENCE * (1 - ratio);
+  const circle = $('timer-circle');
+  circle.style.strokeDashoffset = offset;
+
+  if (ratio <= 0.3) {
+    circle.style.stroke = 'var(--wrong)';
+  } else if (ratio <= 0.6) {
+    circle.style.stroke = 'var(--warning)';
+  } else {
+    circle.style.stroke = 'var(--accent)';
+  }
+
+  $('timer-text').textContent = timeLeft;
+}
+
+function handleTimeout() {
+  if (answered) return;
+  answered = true;
+  timeouts++;
+  streak = 0;
+
+  const q = questions[current];
+  const btns = $('choices').querySelectorAll('.choice-btn');
+  btns.forEach(b => b.disabled = true);
+  btns[q.correct].classList.add('correct');
+
+  showExplanation(false, true);
+  history.push({ q, correct: false, timeout: true });
+}
+
+// ================================================================
+//  ANSWER
+// ================================================================
+function handleAnswer(idx) {
+  if (answered) return;
+  answered = true;
+  clearInterval(timerInterval);
+
+  const q = questions[current];
+  const btns = $('choices').querySelectorAll('.choice-btn');
+  btns.forEach(b => b.disabled = true);
+
+  const isCorrect = idx === q.correct;
+
+  if (isCorrect) {
+    btns[idx].classList.add('correct');
+    score += mode === 'fast' ? 15 : 10;
+    streak++;
+    if (streak >= 3) score += 5; // bonus
+  } else {
+    btns[idx].classList.add('wrong');
+    btns[q.correct].classList.add('correct');
+    wrongs++;
+    streak = 0;
+  }
+
+  $('score-badge').textContent = `スコア: ${score}`;
+  showExplanation(isCorrect, false);
+  history.push({ q, correct: isCorrect, timeout: false, chosen: idx });
+}
+
+function showExplanation(correct, timeout) {
+  const q = questions[current];
+  const ex = $('explanation');
+  ex.style.display = 'block';
+
+  let prefix = '';
+  if (timeout) prefix = '⏰ 時間切れ！ ';
+  else if (correct) prefix = '✓ 正解！ ';
+  else prefix = '✗ 不正解。 ';
+
+  $('explanation-text').textContent = prefix + q.explanation;
+
+  const bw = $('bias-tag-wrap');
+  bw.innerHTML = '';
+  if (q.bias && q.bias !== 'なし（典型例の認識問題）') {
+    const span = document.createElement('span');
+    span.className = 'bias-tag';
+    span.textContent = '⚠ ' + q.bias;
+    bw.appendChild(span);
+  }
+
+  if (correct && !timeout) {
+    ex.style.borderLeftColor = 'var(--correct)';
+  } else {
+    ex.style.borderLeftColor = 'var(--wrong)';
+  }
+
+  $('next-btn').style.display = 'inline-block';
+}
+
+// ================================================================
+//  NEXT
+// ================================================================
+function nextQuestion() {
+  current++;
+  if (current >= questions.length) {
+    showResult();
+  } else {
+    loadQuestion();
+  }
+}
+
+// ================================================================
+//  RESULT
+// ================================================================
+function showResult() {
+  hide('quiz-screen');
+  show('result-screen');
+
+  const total = questions.length;
+  const correct = history.filter(h => h.correct).length;
+  const pct = Math.round((correct / total) * 100);
+
+  let icon, title, sub;
+  if (pct >= 90) { icon = '🏆'; title = '診断名人！'; sub = '素晴らしい。エキスパートレベルです。'; }
+  else if (pct >= 70) { icon = '⭐'; title = 'よくできました！'; sub = '診断力は高いです。さらなる精進を。'; }
+  else if (pct >= 50) { icon = '📚'; title = 'もう少し！'; sub = '解説を読んで知識を深めましょう。'; }
+  else { icon = '💪'; title = '練習あるのみ！'; sub = '診断エラーの解説をじっくり読んでみましょう。'; }
+
+  $('result-icon').textContent = icon;
+  $('result-title').textContent = title;
+  $('result-sub').textContent = sub;
+  $('big-score').textContent = score;
+  $('score-denom').textContent = `${correct} / ${total} 問正解 （${pct}%）`;
+  $('stat-correct').textContent = correct;
+  $('stat-wrong').textContent = wrongs;
+  $('stat-time').textContent = timeouts;
+
+  // review list
+  const rl = $('review-list');
+  rl.innerHTML = '';
+  history.forEach((h, i) => {
+    const div = document.createElement('div');
+    div.className = 'review-item';
+    const icon2 = h.timeout ? '⏰' : h.correct ? '✅' : '❌';
+    const ans = h.timeout ? '時間切れ' : h.correct ? '正解' : `不正解（正解: ${h.q.choices[h.q.correct]}）`;
+    div.innerHTML = `<span class="review-icon">${icon2}</span>
+      <div>
+        <div class="review-title">Q${i+1}. ${h.q.tag}</div>
+        <div class="review-answer">${ans}</div>
+      </div>`;
+    rl.appendChild(div);
+  });
+}
+
+// ================================================================
+//  RESTART / BACK
+// ================================================================
+function restartQuiz() {
+  hide('result-screen');
+  startQuiz();
+}
+
+function showStart() {
+  hide('result-screen');
+  show('start-screen');
+}
+</script>
+</body>
+</html>
