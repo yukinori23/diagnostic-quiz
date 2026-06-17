@@ -933,7 +933,7 @@ function showExplanation(correct, timeout) {
 
   let prefix = '';
   if (timeout) prefix = '⏰ 時間切れ！ ';
-  else if (correct) prefix = '✓ 正解！ ';
+  else if (correct) prefix = '✅ 正解！ ';
   else prefix = '✗ 不正解。 ';
 
   $('explanation-text').textContent = prefix + q.explanation;
@@ -949,6 +949,8 @@ function showExplanation(correct, timeout) {
 
   if (correct && !timeout) {
     ex.style.borderLeftColor = 'var(--correct)';
+  } else if (timeout) {
+    ex.style.borderLeftColor = 'var(--warning)';
   } else {
     ex.style.borderLeftColor = 'var(--wrong)';
   }
